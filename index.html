@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Performance Marketing Intelligence — handl.io</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" crossorigin="anonymous"></script>
+<style>
+:root {
+  --bg: #f0f2f5;
+  --card: #ffffff;
+  --header-bg: #0d1117;
+  --accent: #6366f1;
+  --accent2: #10b981;
+  --text: #111827;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --meta: #1877F2;
+  --google: #EA4335;
+  --tiktok: #2DD4BF;
+  --linkedin: #0A66C2;
+  --scale: #059669;
+  --scale-bg: #ecfdf5;
+  --pause: #dc2626;
+  --pause-bg: #fef2f2;
+  --test: #7c3aed;
+  --test-bg: #f5f3ff;
+  --reallocate: #d97706;
+  --reallocate-bg: #fffbeb;
+  --radius: 10px;
+  --gap: 16px;
+  --shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background:var(--bg); color:var(--text); font-size:14px; }
+
+/* HEADER */
+.header {
+  background: var(--header-bg);
+  padding: 18px 28px;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+}
+.header-left { display:flex; align-items:center; gap:14px; }
+.logo { font-size:15px; font-weight:700; color:#fff; letter-spacing:-0.3px; }
+.logo span { color:var(--accent); }
+.dash-title { font-size:13px; color:rgba(255,255,255,0.5); border-left:1px solid rgba(255,255,255,0.15); padding-left:14px; }
+.filters { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.filter-group { display:flex; align-items:center; gap:6px; }
+.filter-group label { font-size:11px; color:rgba(255,255,255,0.5); text-transform:uppercase; letter-spacing:0.5px; }
+.filter-group select, .filter-group input[type=date] {
+  padding:6px 10px; border:1px solid rgba(255,255,255,0.15); border-radius:6px;
+  background:rgba(255,255,255,0.08); color:#fff; font-size:12px; cursor:pointer;
+}
+.filter-group select option { background:#1a1f2e; }
+.live-badge { display:flex; align-items:center; gap:6px; font-size:11px; color:rgba(255,255,255,0.6); }
+.live-dot { width:6px; height:6px; border-radius:50%; background:var(--scale); box-shadow:0 0 6px var(--scale); animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+/* MAIN */
+.main { padding:20px 28px; max-width:1600px; margin:0 auto; }
+
+/* KPI ROW */
+.kpi-row { display:grid; grid-template-columns:repeat(5,1fr); gap:var(--gap); margin-bottom:var(--gap); }
+.kpi-card { background:var(--card); border-radius:var(--radius); padding:18px 20px; box-shadow:var(--shadow); border-top:3px solid transparent; }
+.kpi-card.spend { border-top-color:#6366f1; }
+.kpi-card.cpa   { border-top-color:#f59e0b; }
+.kpi-card.conv  { border-top-color:#10b981; }
+.kpi-card.roas  { border-top-color:#3b82f6; }
+.kpi-card.ctr   { border-top-color:#ec4899; }
+.kpi-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:6px; }
+.kpi-value { font-size:26px; font-weight:700; margin-bottom:4px; }
+.kpi-sub { font-size:12px; color:var(--muted); display:flex; align-items:center; gap:4px; }
+.kpi-sub .up   { color:var(--scale); font-weight:600; }
+.kpi-sub .down { color:var(--pause); font-weight:600; }
+.kpi-sub .neutral { color:var(--muted); }
+
+/* SECTION HEADERS */
+.section-label { font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:10px; }
+
+/* CHART + RECO ROW */
+.mid-row { display:grid; grid-template-columns:1fr 1fr 320px; gap:var(--gap); margin-bottom:var(--gap); }
+.chart-card { background:var(--card); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); }
+.chart-card h3 { font-size:13px; font-weight:600; margin-bottom:4px; }
+.chart-card .sub { font-size:11px; color:var(--muted); margin-bottom:14px; }
+.chart-card canvas { height:220px !important; }
+
+/* PLATFORM BADGES */
+.platform-badge {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:3px 8px; border-radius:4px; font-size:11px; font-weight:600;
+}
+.badge-meta     { background:#e8f1ff; color:var(--meta); }
+.badge-google   { background:#fce8e8; color:var(--google); }
+.badge-tiktok   { background:#e6faf8; color:#0891b2; }
+.badge-linkedin { background:#e8f3fb; color:var(--linkedin); }
+
+/* RECOMMENDATIONS */
+.reco-panel { background:var(--card); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow); overflow-y:auto; max-height:320px; }
+.reco-panel h3 { font-size:13px; font-weight:700; margin-bottom:3px; }
+.reco-panel .sub { font-size:11px; color:var(--muted); margin-bottom:14px; }
+.reco-card { padding:11px 12px; border-radius:7px; margin-bottom:8px; border-left:3px solid transparent; }
+.reco-card:last-child { margin-bottom:0; }
+.reco-card.scale      { background:var(--scale-bg);      border-left-color:var(--scale); }
+.reco-card.pause      { background:var(--pause-bg);      border-left-color:var(--pause); }
+.reco-card.test       { background:var(--test-bg);       border-left-color:var(--test); }
+.reco-card.reallocate { background:var(--reallocate-bg); border-left-color:var(--reallocate); }
+.reco-tag { font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-bottom:3px; }
+.reco-card.scale      .reco-tag { color:var(--scale); }
+.reco-card.pause      .reco-tag { color:var(--pause); }
+.reco-card.test       .reco-tag { color:var(--test); }
+.reco-card.reallocate .reco-tag { color:var(--reallocate); }
+.reco-main { font-size:12px; font-weight:600; margin-bottom:3px; }
+.reco-detail { font-size:11px; color:var(--muted); line-height:1.5; }
+.reco-impact { font-size:11px; font-weight:600; margin-top:5px; }
+.reco-card.scale      .reco-impact { color:var(--scale); }
+.reco-card.pause      .reco-impact { color:var(--pause); }
+.reco-card.test       .reco-impact { color:var(--test); }
+.reco-card.reallocate .reco-impact { color:var(--reallocate); }
+
+/* BOTTOM ROW */
+.bottom-row { display:grid; grid-template-columns:1fr 1.6fr; gap:var(--gap); margin-bottom:var(--gap); }
+
+/* PLATFORM TABLE */
+.table-card { background:var(--card); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); overflow-x:auto; }
+.table-card h3 { font-size:13px; font-weight:600; margin-bottom:4px; }
+.table-card .sub { font-size:11px; color:var(--muted); margin-bottom:14px; }
+table { width:100%; border-collapse:collapse; font-size:12px; }
+thead th {
+  text-align:left; padding:8px 12px; border-bottom:2px solid var(--border);
+  font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.4px;
+  cursor:pointer; white-space:nowrap; user-select:none;
+}
+thead th:hover { color:var(--text); }
+tbody td { padding:10px 12px; border-bottom:1px solid #f3f4f6; white-space:nowrap; }
+tbody tr:last-child td { border-bottom:none; }
+tbody tr:hover { background:#fafafa; }
+.cpa-pill {
+  display:inline-block; padding:3px 8px; border-radius:20px; font-weight:700; font-size:11px;
+}
+.cpa-good    { background:#ecfdf5; color:#065f46; }
+.cpa-ok      { background:#fffbeb; color:#92400e; }
+.cpa-bad     { background:#fef2f2; color:#991b1b; }
+.status-dot  { width:7px; height:7px; border-radius:50%; display:inline-block; margin-right:5px; }
+.dot-scale   { background:var(--scale); }
+.dot-hold    { background:#f59e0b; }
+.dot-pause   { background:var(--pause); }
+.trend-up    { color:var(--scale); font-weight:600; }
+.trend-down  { color:var(--pause); font-weight:600; }
+.trend-flat  { color:var(--muted); }
+.sort-arrow  { font-size:10px; margin-left:3px; }
+
+/* FOOTER */
+.footer { text-align:center; font-size:11px; color:var(--muted); padding:16px 0 28px; }
+.footer strong { color:var(--text); }
+
+@media(max-width:1100px) {
+  .kpi-row { grid-template-columns:repeat(3,1fr); }
+  .mid-row { grid-template-columns:1fr 1fr; }
+  .reco-panel { grid-column:1/-1; max-height:none; }
+  .bottom-row { grid-template-columns:1fr; }
+}
+@media(max-width:700px) {
+  .header { padding:14px 16px; }
+  .main   { padding:14px 16px; }
+  .kpi-row { grid-template-columns:repeat(2,1fr); }
+  .mid-row { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="logo">handl<span>.</span>io</div>
+    <div class="dash-title">Performance Marketing Intelligence</div>
+  </div>
+  <div class="filters">
+    <div class="filter-group">
+      <label>Period</label>
+      <select id="filter-period" onchange="applyFilters()">
+        <option value="30">Last 30 Days</option>
+        <option value="14">Last 14 Days</option>
+        <option value="7">Last 7 Days</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Platform</label>
+      <select id="filter-platform" onchange="applyFilters()">
+        <option value="all">All Platforms</option>
+        <option value="Meta">Meta</option>
+        <option value="Google">Google</option>
+        <option value="TikTok">TikTok</option>
+        <option value="LinkedIn">LinkedIn</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Creative Type</label>
+      <select id="filter-type" onchange="applyFilters()">
+        <option value="all">All Types</option>
+        <option value="Video">Video</option>
+        <option value="Static">Static</option>
+        <option value="Carousel">Carousel</option>
+        <option value="UGC">UGC</option>
+      </select>
+    </div>
+    <div class="live-badge">
+      <div class="live-dot"></div> Live · Apr 9, 2026
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- KPI CARDS -->
+  <div class="kpi-row">
+    <div class="kpi-card spend">
+      <div class="kpi-label">Total Spend</div>
+      <div class="kpi-value" id="kpi-spend">—</div>
+      <div class="kpi-sub"><span class="up" id="kpi-spend-ch">—</span> vs prior period</div>
+    </div>
+    <div class="kpi-card cpa">
+      <div class="kpi-label">Blended CPA</div>
+      <div class="kpi-value" id="kpi-cpa">—</div>
+      <div class="kpi-sub"><span id="kpi-cpa-ch">—</span> vs prior period</div>
+    </div>
+    <div class="kpi-card conv">
+      <div class="kpi-label">Conversions</div>
+      <div class="kpi-value" id="kpi-conv">—</div>
+      <div class="kpi-sub"><span class="up" id="kpi-conv-ch">—</span> vs prior period</div>
+    </div>
+    <div class="kpi-card roas">
+      <div class="kpi-label">Blended ROAS</div>
+      <div class="kpi-value" id="kpi-roas">—</div>
+      <div class="kpi-sub"><span class="up" id="kpi-roas-ch">—</span> vs prior period</div>
+    </div>
+    <div class="kpi-card ctr">
+      <div class="kpi-label">Avg. CTR</div>
+      <div class="kpi-value" id="kpi-ctr">—</div>
+      <div class="kpi-sub"><span id="kpi-ctr-ch">—</span> vs prior period</div>
+    </div>
+  </div>
+
+  <!-- CHARTS + RECO ROW -->
+  <div class="mid-row">
+    <div class="chart-card">
+      <h3>CPA by Platform</h3>
+      <div class="sub">vs. $45 target · lower is better</div>
+      <canvas id="chart-cpa"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Spend & Conversions Trend</h3>
+      <div class="sub">Daily — all platforms</div>
+      <canvas id="chart-trend"></canvas>
+    </div>
+    <div class="reco-panel">
+      <h3>⚡ AI Recommendations</h3>
+      <div class="sub">Based on last 30 days · updated daily</div>
+      <div id="reco-container"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM: PLATFORM + CREATIVE TABLES -->
+  <div class="bottom-row">
+    <div class="table-card">
+      <h3>Platform Performance</h3>
+      <div class="sub">Click columns to sort</div>
+      <table id="platform-table">
+        <thead>
+          <tr>
+            <th onclick="sortTable('platform','platform-table')">Platform</th>
+            <th onclick="sortTable('spend','platform-table')">Spend <span class="sort-arrow"></span></th>
+            <th onclick="sortTable('cpa','platform-table')">CPA <span class="sort-arrow"></span></th>
+            <th onclick="sortTable('roas','platform-table')">ROAS</th>
+            <th onclick="sortTable('ctr','platform-table')">CTR</th>
+            <th onclick="sortTable('conversions','platform-table')">Conv.</th>
+          </tr>
+        </thead>
+        <tbody id="platform-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="table-card">
+      <h3>Creative Asset Performance</h3>
+      <div class="sub">All platforms · click columns to sort</div>
+      <table id="creative-table">
+        <thead>
+          <tr>
+            <th onclick="sortTable('creative','creative-table')">Creative</th>
+            <th onclick="sortTable('platform','creative-table')">Platform</th>
+            <th onclick="sortTable('type','creative-table')">Type</th>
+            <th onclick="sortTable('spend','creative-table')">Spend <span class="sort-arrow"></span></th>
+            <th onclick="sortTable('cpa','creative-table')">CPA <span class="sort-arrow"></span></th>
+            <th onclick="sortTable('roas','creative-table')">ROAS</th>
+            <th onclick="sortTable('ctr','creative-table')">CTR</th>
+            <th onclick="sortTable('status','creative-table')">Action</th>
+          </tr>
+        </thead>
+        <tbody id="creative-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <strong>handl.io Performance Intelligence</strong> · Sample data for demonstration · Data refreshed daily from Meta Ads, Google Ads, TikTok Ads, LinkedIn Campaign Manager
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+
+const TARGET_CPA = 45;
+
+// Platform summaries (last 30 days)
+const PLATFORM_DATA = [
+  { platform:'Meta',     spend:22400, conversions:640, cpa:35,  roas:4.2, ctr:2.8, cpm:12.4, trend:'+12%' },
+  { platform:'Google',   spend:15800, conversions:565, cpa:28,  roas:5.1, ctr:4.2, cpm:8.2,  trend:'+8%'  },
+  { platform:'TikTok',   spend:7200,  conversions:138, cpa:52,  roas:2.9, ctr:1.9, cpm:5.8,  trend:'-4%'  },
+  { platform:'LinkedIn', spend:3800,  conversions:21,  cpa:181, roas:1.6, ctr:0.9, cpm:42.1, trend:'-18%' },
+];
+
+// Creative asset data
+const CREATIVE_DATA = [
+  { creative:'Summer Sale Video',    platform:'Meta',     type:'Video',    spend:8500,  conversions:303, cpa:28,  roas:4.8, ctr:3.4, status:'scale'  },
+  { creative:'Brand Search (Brand)', platform:'Google',   type:'Search',   spend:8200,  conversions:372, cpa:22,  roas:6.1, ctr:6.8, status:'scale'  },
+  { creative:'Product Demo GIF',     platform:'Meta',     type:'Video',    spend:6200,  conversions:147, cpa:42,  roas:3.3, ctr:2.4, status:'hold'   },
+  { creative:'Product Keywords',     platform:'Google',   type:'Search',   spend:4800,  conversions:137, cpa:35,  roas:3.9, ctr:3.9, status:'hold'   },
+  { creative:'UGC Creator Video',    platform:'TikTok',   type:'UGC',      spend:4200,  conversions:95,  cpa:44,  roas:3.2, ctr:2.2, status:'test'   },
+  { creative:'Testimonial Carousel', platform:'Meta',     type:'Carousel', spend:4300,  conversions:113, cpa:38,  roas:3.5, ctr:2.1, status:'hold'   },
+  { creative:'Display Retargeting',  platform:'Google',   type:'Display',  spend:2800,  conversions:56,  cpa:50,  roas:2.6, ctr:0.7, status:'hold'   },
+  { creative:'Static Brand Ad',      platform:'Meta',     type:'Static',   spend:3400,  conversions:77,  cpa:44,  roas:2.8, ctr:1.6, status:'hold'   },
+  { creative:'Trend Sound Video',    platform:'TikTok',   type:'Video',    spend:3000,  conversions:44,  cpa:68,  roas:2.0, ctr:1.4, status:'pause'  },
+  { creative:'Thought Leadership',   platform:'LinkedIn', type:'Static',   spend:2200,  conversions:13,  cpa:169, roas:1.7, ctr:0.8, status:'pause'  },
+  { creative:'Case Study Ad',        platform:'LinkedIn', type:'Carousel', spend:1600,  conversions:8,   cpa:200, roas:1.4, ctr:0.6, status:'pause'  },
+];
+
+// Daily trend data (30 days)
+const TREND_LABELS = [];
+const TREND_SPEND = [];
+const TREND_CONV = [];
+(function() {
+  const base = new Date('2026-03-11');
+  const spendBase = [1480,1520,1390,1610,1580,1420,1100,1550,1640,1590,
+                     1700,1680,1720,1580,1180,1590,1660,1710,1730,1650,
+                     1700,1550,1200,1680,1720,1760,1800,1750,1680,1640];
+  const convBase  = [34,37,31,41,39,35,24,38,42,40,
+                     44,43,46,40,28,41,43,45,47,42,
+                     46,40,29,44,46,48,50,47,44,42];
+  for(let i=0; i<30; i++) {
+    const d = new Date(base); d.setDate(base.getDate()+i);
+    TREND_LABELS.push(d.toLocaleDateString('en-US',{month:'short',day:'numeric'}));
+    TREND_SPEND.push(spendBase[i]);
+    TREND_CONV.push(convBase[i]);
+  }
+})();
+
+// Recommendations
+const RECOMMENDATIONS = [
+  { type:'scale', icon:'↑', label:'SCALE NOW',
+    main:'Meta: Summer Sale Video',
+    detail:'CPA $28 — 38% below $45 target. High-volume creative with room to grow.',
+    impact:'↑ +$3K/wk budget → est. +107 conversions' },
+  { type:'scale', icon:'↑', label:'SCALE NOW',
+    main:'Google: Brand Search',
+    detail:'ROAS 6.1x, limited by impression share. Increase bids on top-converting terms.',
+    impact:'↑ +$2K/wk budget → est. +91 conversions' },
+  { type:'reallocate', icon:'→', label:'REALLOCATE',
+    main:'LinkedIn → Meta: $2,400/wk',
+    detail:'LinkedIn avg CPA $181 vs Meta $35. Same budget buys 5x more conversions on Meta.',
+    impact:'→ +69 est. conversions/wk at no extra cost' },
+  { type:'test', icon:'⟳', label:'TEST',
+    main:'TikTok UGC → Adapt for Meta Reels',
+    detail:'UGC Video has strong engagement signals (2.2% CTR). Recut for Reels format.',
+    impact:'⟳ Est. $30–38 CPA based on Meta benchmarks' },
+  { type:'pause', icon:'⏸', label:'PAUSE',
+    main:'LinkedIn: Case Study Ad',
+    detail:'CPA $200 and declining. Audience too broad — rebuilt targeting first.',
+    impact:'⏸ Frees $1,600/wk · redirect to Google' },
+  { type:'pause', icon:'⏸', label:'PAUSE',
+    main:'TikTok: Trend Sound Video',
+    detail:'CTR fell 40% week-over-week. Creative fatigue. Rotate in new hooks.',
+    impact:'⏸ Frees $800/wk · refresh creative first' },
+];
+
+// ─── CHARTS ──────────────────────────────────────────────────────────────────
+
+const PLATFORM_COLORS = { Meta:'#1877F2', Google:'#EA4335', TikTok:'#0891b2', LinkedIn:'#0A66C2' };
+
+let cpaChart, trendChart;
+
+function initCharts() {
+  // CPA by platform
+  const cpaCtx = document.getElementById('chart-cpa').getContext('2d');
+  cpaChart = new Chart(cpaCtx, {
+    type:'bar',
+    data: {
+      labels: PLATFORM_DATA.map(d=>d.platform),
+      datasets: [{
+        label:'CPA ($)',
+        data: PLATFORM_DATA.map(d=>d.cpa),
+        backgroundColor: PLATFORM_DATA.map(d=>d.cpa <= TARGET_CPA ? '#ecfdf5' : '#fef2f2'),
+        borderColor: PLATFORM_DATA.map(d=>d.cpa <= TARGET_CPA ? '#059669' : '#dc2626'),
+        borderWidth: 2, borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false, animation:false,
+      plugins: {
+        legend:{display:false},
+        tooltip:{callbacks:{label:ctx=>`CPA: $${ctx.parsed.y}`}},
+        annotation:{}
+      },
+      scales: {
+        x:{ grid:{display:false} },
+        y:{
+          beginAtZero:true,
+          ticks:{ callback:v=>`$${v}` },
+          grid:{ color:'#f3f4f6' }
+        }
+      }
+    }
+  });
+  // Draw target line manually after render
+  Chart.register({ id:'targetLine', afterDraw(chart) {
+    const {ctx, scales:{y}} = chart;
+    if(!y) return;
+    const yPos = y.getPixelForValue(TARGET_CPA);
+    ctx.save();
+    ctx.setLineDash([5,4]);
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(chart.chartArea.left, yPos); ctx.lineTo(chart.chartArea.right, yPos); ctx.stroke();
+    ctx.font = '10px -apple-system,sans-serif'; ctx.fillStyle='#f59e0b'; ctx.textAlign='right';
+    ctx.fillText('Target $45', chart.chartArea.right-4, yPos-4);
+    ctx.restore();
+  }});
+
+  // Trend chart
+  const trendCtx = document.getElementById('chart-trend').getContext('2d');
+  trendChart = new Chart(trendCtx, {
+    type:'bar',
+    data: {
+      labels: TREND_LABELS,
+      datasets: [
+        { type:'bar',  label:'Daily Spend ($)', data:TREND_SPEND, backgroundColor:'rgba(99,102,241,0.15)', borderColor:'rgba(99,102,241,0.4)', borderWidth:1, yAxisID:'y', order:2 },
+        { type:'line', label:'Conversions',     data:TREND_CONV,  borderColor:'#10b981', backgroundColor:'rgba(16,185,129,0.1)', borderWidth:2, tension:0.4, fill:false, pointRadius:2, yAxisID:'y2', order:1 }
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false, animation:false,
+      interaction:{ mode:'index', intersect:false },
+      plugins:{ legend:{ position:'top', labels:{ usePointStyle:true, padding:14, font:{size:11} } } },
+      scales: {
+        x:{ grid:{display:false}, ticks:{ maxTicksLimit:8, font:{size:10} } },
+        y:{  beginAtZero:true, position:'left',  ticks:{ callback:v=>`$${v}`, font:{size:10} }, grid:{ color:'#f3f4f6' } },
+        y2:{ beginAtZero:true, position:'right', ticks:{ font:{size:10} }, grid:{display:false} }
+      }
+    }
+  });
+}
+
+// ─── TABLES ──────────────────────────────────────────────────────────────────
+
+function cpaPill(cpa) {
+  if(cpa <= TARGET_CPA * 0.85) return `<span class="cpa-pill cpa-good">$${cpa}</span>`;
+  if(cpa <= TARGET_CPA * 1.15) return `<span class="cpa-pill cpa-ok">$${cpa}</span>`;
+  return `<span class="cpa-pill cpa-bad">$${cpa}</span>`;
+}
+
+function platformBadge(p) {
+  const cls = {Meta:'meta',Google:'google',TikTok:'tiktok',LinkedIn:'linkedin'}[p]||'';
+  return `<span class="platform-badge badge-${cls}">${p}</span>`;
+}
+
+function statusBadge(s) {
+  const map = {
+    scale:  '<span style="color:#059669;font-weight:700;font-size:11px;">▲ Scale</span>',
+    hold:   '<span style="color:#f59e0b;font-weight:700;font-size:11px;">● Hold</span>',
+    test:   '<span style="color:#7c3aed;font-weight:700;font-size:11px;">⟳ Test</span>',
+    pause:  '<span style="color:#dc2626;font-weight:700;font-size:11px;">⏸ Pause</span>',
+  };
+  return map[s] || s;
+}
+
+function trendSpan(t) {
+  if(t.startsWith('+')) return `<span class="trend-up">${t}</span>`;
+  if(t.startsWith('-')) return `<span class="trend-down">${t}</span>`;
+  return `<span class="trend-flat">${t}</span>`;
+}
+
+let sortState = {};
+
+function renderPlatformTable(data) {
+  const tbody = document.getElementById('platform-tbody');
+  tbody.innerHTML = data.map(d=>`
+    <tr>
+      <td>${platformBadge(d.platform)}</td>
+      <td>$${d.spend.toLocaleString()}</td>
+      <td>${cpaPill(d.cpa)}</td>
+      <td>${d.roas.toFixed(1)}x</td>
+      <td>${d.ctr}%</td>
+      <td>${d.conversions.toLocaleString()} ${trendSpan(d.trend)}</td>
+    </tr>`).join('');
+}
+
+function renderCreativeTable(data) {
+  const tbody = document.getElementById('creative-tbody');
+  tbody.innerHTML = data.map(d=>`
+    <tr>
+      <td style="font-weight:500;max-width:160px;overflow:hidden;text-overflow:ellipsis;">${d.creative}</td>
+      <td>${platformBadge(d.platform)}</td>
+      <td style="color:var(--muted)">${d.type}</td>
+      <td>$${d.spend.toLocaleString()}</td>
+      <td>${cpaPill(d.cpa)}</td>
+      <td>${d.roas.toFixed(1)}x</td>
+      <td>${d.ctr}%</td>
+      <td>${statusBadge(d.status)}</td>
+    </tr>`).join('');
+}
+
+function sortTable(field, tableId) {
+  const key = tableId + field;
+  const dir = sortState[key] === 'asc' ? 'desc' : 'asc';
+  sortState[key] = dir;
+  const data = tableId === 'platform-table' ? [...filteredPlatform] : [...filteredCreative];
+  data.sort((a,b)=>{
+    const av = a[field], bv = b[field];
+    if(typeof av === 'number') return dir==='asc' ? av-bv : bv-av;
+    return dir==='asc' ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+  });
+  if(tableId==='platform-table') renderPlatformTable(data);
+  else renderCreativeTable(data);
+}
+
+// ─── RECOMMENDATIONS ─────────────────────────────────────────────────────────
+
+function renderRecos() {
+  const container = document.getElementById('reco-container');
+  container.innerHTML = RECOMMENDATIONS.map(r=>`
+    <div class="reco-card ${r.type}">
+      <div class="reco-tag">${r.icon} ${r.label}</div>
+      <div class="reco-main">${r.main}</div>
+      <div class="reco-detail">${r.detail}</div>
+      <div class="reco-impact">${r.impact}</div>
+    </div>`).join('');
+}
+
+// ─── KPI RENDERING ────────────────────────────────────────────────────────────
+
+function renderKPIs(data) {
+  const totalSpend  = data.reduce((s,d)=>s+d.spend, 0);
+  const totalConv   = data.reduce((s,d)=>s+d.conversions, 0);
+  const blendedCPA  = totalConv > 0 ? Math.round(totalSpend / totalConv) : 0;
+  const blendedROAS = (totalSpend > 0) ? (totalConv * 145 / totalSpend).toFixed(1) : 0; // assume $145 avg order
+  const avgCTR      = (data.reduce((s,d)=>s+d.ctr,0)/data.length).toFixed(1);
+
+  document.getElementById('kpi-spend').textContent = '$'+totalSpend.toLocaleString();
+  document.getElementById('kpi-cpa').textContent   = '$'+blendedCPA;
+  document.getElementById('kpi-conv').textContent  = totalConv.toLocaleString();
+  document.getElementById('kpi-roas').textContent  = blendedROAS+'x';
+  document.getElementById('kpi-ctr').textContent   = avgCTR+'%';
+
+  // Change indicators (vs prior period — static for demo)
+  document.getElementById('kpi-spend-ch').textContent  = '+14%';
+  document.getElementById('kpi-spend-ch').className    = 'up';
+  const cpaDir = blendedCPA < TARGET_CPA ? 'up' : 'down';
+  document.getElementById('kpi-cpa-ch').textContent    = '-8%';
+  document.getElementById('kpi-cpa-ch').className      = 'up';
+  document.getElementById('kpi-conv-ch').textContent   = '+22%';
+  document.getElementById('kpi-roas-ch').textContent   = '+0.4x';
+  document.getElementById('kpi-roas-ch').className     = 'up';
+  document.getElementById('kpi-ctr-ch').textContent    = '+0.3%';
+  document.getElementById('kpi-ctr-ch').className      = 'up';
+}
+
+// ─── FILTER LOGIC ─────────────────────────────────────────────────────────────
+
+let filteredPlatform = [...PLATFORM_DATA];
+let filteredCreative = [...CREATIVE_DATA];
+
+function applyFilters() {
+  const platform = document.getElementById('filter-platform').value;
+  const type     = document.getElementById('filter-type').value;
+
+  filteredPlatform = PLATFORM_DATA.filter(d=> platform==='all' || d.platform===platform);
+  filteredCreative = CREATIVE_DATA.filter(d=>{
+    if(platform !== 'all' && d.platform !== platform) return false;
+    if(type     !== 'all' && d.type     !== type)     return false;
+    return true;
+  });
+
+  renderKPIs(filteredPlatform);
+  renderPlatformTable(filteredPlatform);
+  renderCreativeTable(filteredCreative);
+
+  // Update CPA chart
+  cpaChart.data.labels = filteredPlatform.map(d=>d.platform);
+  cpaChart.data.datasets[0].data = filteredPlatform.map(d=>d.cpa);
+  cpaChart.data.datasets[0].backgroundColor = filteredPlatform.map(d=>d.cpa<=TARGET_CPA?'#ecfdf5':'#fef2f2');
+  cpaChart.data.datasets[0].borderColor      = filteredPlatform.map(d=>d.cpa<=TARGET_CPA?'#059669':'#dc2626');
+  cpaChart.update('none');
+}
+
+// ─── INIT ──────────────────────────────────────────────────────────────────────
+
+initCharts();
+applyFilters();
+renderRecos();
+</script>
+</body>
+</html>
